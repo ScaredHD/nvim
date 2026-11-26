@@ -2,9 +2,18 @@ return {
   "folke/which-key.nvim",
   event = "VeryLazy",
   opts = {
-    -- your configuration comes here
-    -- or leave it empty to use the default settings
-    -- refer to the configuration section below
+    spec = {
+      { '<leader>b', group = 'buffer' },
+      { '<leader>f', group = 'find' },
+      { '<leader>g', group = 'git' },
+      { '<leader>l', group = 'lsp' },
+      { '<leader>n', group = 'notify' },
+      { '<leader>q', group = 'quit' },
+      { '<leader>u', group = 'toggle' },
+      { '<leader>y', group = 'yank path' },
+      { '<leader><tab>', group = 'tabs' },
+      { '<leader><leader>', group = 'plugins' },
+    },
   },
   keys = {
     {

@@ -1,119 +1,169 @@
+-- Global keymaps. <leader> is set in lazy.lua / options.lua before this runs.
+-- vim.keymap.set is non-recursive by default, so `noremap` is never needed.
 local map = vim.keymap.set
-vim.g.mapleader = ' '
 
--- map('i', 'jk', '<Esc>', { noremap = true, silent = true, nowait = true })
-
-map('n', '<Space>', '<nop>', { noremap = true, silent = true })
-
--- map('n', '<Enter>', 'i<cr><Esc>^', { noremap = true, silent = true })
+map({ 'n', 'x' }, '<Space>', '<Nop>')
 
 -- Clear search highlight
-map('n', '<Esc>', '<Esc>:noh<cr>', { noremap = true, silent = true })
+map('n', '<Esc>', '<cmd>nohlsearch<cr><Esc>', { desc = 'Clear Search Highlight' })
 
--- Basic windows-like shortcuts
-map({ 'i', 'x', 'n', 's' }, '<C-s>', '<cmd>w<cr><Esc>')
+-- Save / quit
+map({ 'i', 'x', 'n', 's' }, '<C-s>', '<cmd>w<cr><Esc>', { desc = 'Save File' })
+map('n', '<leader>qw', '<cmd>qa<cr>', { desc = 'Quit All' })
+map('n', '<leader>qs', '<cmd>xa<cr>', { desc = 'Save and Quit All' })
 
-map("n", "<leader>qw", "<cmd>qa<cr>", { desc = "Quit All" })
-map("n", "<leader>qs", "<cmd>xa<cr>", { desc = "Save and Quit All" })
+-- Windows -------------------------------------------------------------------
+map('n', '<C-h>', '<C-w>h', { desc = 'Go to Left Window' })
+map('n', '<C-j>', '<C-w>j', { desc = 'Go to Lower Window' })
+map('n', '<C-k>', '<C-w>k', { desc = 'Go to Upper Window' })
+map('n', '<C-l>', '<C-w>l', { desc = 'Go to Right Window' })
 
--- Move to window using the <ctrl> hjkl keys
-map("n", "<C-h>", "<C-w>h", { desc = "Go to Left Window", remap = true })
-map("n", "<C-j>", "<C-w>j", { desc = "Go to Lower Window", remap = true })
-map("n", "<C-k>", "<C-w>k", { desc = "Go to Upper Window", remap = true })
-map("n", "<C-l>", "<C-w>l", { desc = "Go to Right Window", remap = true })
+map('n', '<leader>-', '<C-w>s', { desc = 'Split Below' })
+map('n', '<leader>|', '<C-w>v', { desc = 'Split Right' })
 
+map('n', '<C-Up>', '<cmd>resize +2<cr>', { desc = 'Increase Window Height' })
+map('n', '<C-Down>', '<cmd>resize -2<cr>', { desc = 'Decrease Window Height' })
+map('n', '<C-Left>', '<cmd>vertical resize -2<cr>', { desc = 'Decrease Window Width' })
+map('n', '<C-Right>', '<cmd>vertical resize +2<cr>', { desc = 'Increase Window Width' })
 
-map('n', '<A-n>', '<cmd>bnext<cr>', { desc = 'Next Buffer', noremap = true, silent = true })
-map('n', '<A-p>', '<cmd>bprevious<cr>', { desc = 'Prev Buffer', noremap = true, silent = true })
-map("n", "<A-h>", "<cmd>tabprevious<cr>", { desc = "Previous Tab" })
-map("n", "<A-l>", "<cmd>tabnext<cr>", { desc = "Next Tab" })
+-- Buffers -------------------------------------------------------------------
+map('n', '<A-n>', '<cmd>bnext<cr>', { desc = 'Next Buffer' })
+map('n', '<A-p>', '<cmd>bprevious<cr>', { desc = 'Prev Buffer' })
+-- Snacks.bufdelete keeps the window layout instead of closing the window
+map('n', '<leader>bd', function() Snacks.bufdelete() end, { desc = 'Delete Buffer' })
+map('n', '<leader>bo', function() Snacks.bufdelete.other() end, { desc = 'Delete Other Buffers' })
 
-map("n", "<leader><tab>l", "<cmd>tablast<cr>", { desc = "Last Tab" })
-map("n", "<leader><tab>o", "<cmd>tabonly<cr>", { desc = "Close Other Tabs" })
-map("n", "<leader><tab>f", "<cmd>tabfirst<cr>", { desc = "First Tab" })
-map("n", "<leader><tab><tab>", "<cmd>tabnew<cr>", { desc = "New Tab" })
-map("n", "<leader><tab>d", "<cmd>tabclose<cr>", { desc = "Close Tab" })
-map("n", "<leader><tab>]", "<cmd>tabnext<cr>", { desc = "Next Tab" })
-map("n", "<leader><tab>[", "<cmd>tabprevious<cr>", { desc = "Previous Tab" })
-map('n', '<leader>d', '<C-w>d', { desc = 'Show diagnostic' })
+-- Tabs ----------------------------------------------------------------------
+map('n', '<A-h>', '<cmd>tabprevious<cr>', { desc = 'Prev Tab' })
+map('n', '<A-l>', '<cmd>tabnext<cr>', { desc = 'Next Tab' })
+map('n', '<leader><tab><tab>', '<cmd>tabnew<cr>', { desc = 'New Tab' })
+map('n', '<leader><tab>d', '<cmd>tabclose<cr>', { desc = 'Close Tab' })
+map('n', '<leader><tab>o', '<cmd>tabonly<cr>', { desc = 'Close Other Tabs' })
+map('n', '<leader><tab>f', '<cmd>tabfirst<cr>', { desc = 'First Tab' })
+map('n', '<leader><tab>l', '<cmd>tablast<cr>', { desc = 'Last Tab' })
+map('n', '<leader><tab>]', '<cmd>tabnext<cr>', { desc = 'Next Tab' })
+map('n', '<leader><tab>[', '<cmd>tabprevious<cr>', { desc = 'Prev Tab' })
 
--- Resize window using <ctrl> arrow keys
-map("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Increase Window Height" })
-map("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease Window Height" })
-map("n", "<C-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease Window Width" })
-map("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase Window Width" })
-
--- Better up/down
+-- Motions -------------------------------------------------------------------
+-- Move by display line unless a count is given
 map({ 'n', 'x' }, 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
 map({ 'n', 'x' }, 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
 map({ 'n', 'x' }, '<Down>', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
 map({ 'n', 'x' }, '<Up>', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
 
--- Reuse some capital letters
-map({ 'n', 'x', 'o' }, 'H', '^', { noremap = true, silent = true })
-map({ 'n', 'x', 'o' }, 'L', '$', { noremap = true, silent = true })
-map({ 'n', 'x', 'o' }, 'M', '%', { noremap = true, silent = true })
+map({ 'n', 'x', 'o' }, 'H', '^', { desc = 'Line Start (non-blank)' })
+map({ 'n', 'x', 'o' }, 'L', '$', { desc = 'Line End' })
+map({ 'n', 'x', 'o' }, 'M', '%', { desc = 'Matching Bracket' })
 
-map('n', 'Y', 'y$', { noremap = true, silent = true })
-map('n', '<C-u>', '<C-u>zz', { noremap = true, silent = true })
-map('n', '<C-d>', '<C-d>zz', { noremap = true, silent = true })
-map('n', 'n', 'nzzzv', { noremap = true, silent = true })
-map('n', 'N', 'Nzzzv', { noremap = true, silent = true })
+-- Smart <Home>: first non-blank, press again for column 1
+local function smart_home()
+  local first_nonblank = vim.fn.match(vim.fn.getline('.'), [[\S]]) + 1
+  return vim.fn.col('.') == first_nonblank and '0' or '^'
+end
+map({ 'n', 'x', 'o' }, '<Home>', smart_home, { expr = true, desc = 'Smart Home' })
+map('i', '<Home>', function() return '<C-o>' .. smart_home() end, { expr = true, desc = 'Smart Home' })
 
+-- Keep the cursor centred on big jumps and search results
+map('n', '<C-u>', '<C-u>zz')
+map('n', '<C-d>', '<C-d>zz')
+map('n', 'n', 'nzzzv')
+map('n', 'N', 'Nzzzv')
 
--- Move line up and down
+-- Editing -------------------------------------------------------------------
+-- Move lines (count-aware in normal mode)
+map('n', '<A-j>', "<cmd>execute 'move .+' . v:count1<cr>==", { desc = 'Move Line Down' })
+map('n', '<A-k>', "<cmd>execute 'move .-' . (v:count1 + 1)<cr>==", { desc = 'Move Line Up' })
+map('n', '<A-Down>', "<cmd>execute 'move .+' . v:count1<cr>==", { desc = 'Move Line Down' })
+map('n', '<A-Up>', "<cmd>execute 'move .-' . (v:count1 + 1)<cr>==", { desc = 'Move Line Up' })
+for _, lhs in ipairs({ '<A-j>', '<A-Down>', 'J' }) do
+  map('x', lhs, ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv", { desc = 'Move Selection Down', silent = true })
+end
+for _, lhs in ipairs({ '<A-k>', '<A-Up>', 'K' }) do
+  map('x', lhs, ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv", { desc = 'Move Selection Up', silent = true })
+end
 
-map("n", "<A-j>", "<cmd>m .+1<cr>==", { desc = "Move Down" , silent = true})
-map("n", "<A-k>", "<cmd>m .-2<cr>==", { desc = "Move Up" , silent = true})
-map("v", "<A-j>", ":m '>+1<cr>gv=gv", { desc = "Move Down" , silent = true})
-map("v", "<A-k>", ":m '<-2<cr>gv=gv", { desc = "Move Up" , silent = true})
+-- Duplicate line without touching any register (clipboard is synced with
+-- unnamedplus, so a yy/p based version would overwrite the system clipboard)
+local function duplicate_line(down)
+  return function()
+    local col = vim.fn.col('.')
+    vim.cmd(down and 'copy .' or 'copy -1')
+    vim.fn.cursor(0, col)
+  end
+end
+map('n', '<A-J>', duplicate_line(true), { desc = 'Duplicate Line Down' })
+map('n', '<A-K>', duplicate_line(false), { desc = 'Duplicate Line Up' })
+map('n', '<A-S-Down>', duplicate_line(true), { desc = 'Duplicate Line Down' })
+map('n', '<A-S-Up>', duplicate_line(false), { desc = 'Duplicate Line Up' })
 
-map('n', '<A-down>', '<cmd>m .+1<cr>==', { noremap = true, silent = true })
-map('n', '<A-up>', '<cmd>m .-2<cr>==', { noremap = true, silent = true })
-map('x', '<A-down>', ":m '>+1<cr>gv=gv", { noremap = true, silent = true })
-map('x', '<A-up>', ":m '<-2<cr>gv=gv", { noremap = true, silent = true })
-map('x', 'J', ":m '>+1<cr>gv=gv", { noremap = true, silent = true })
-map('x', 'K', ":m '<-2<cr>gv=gv", { noremap = true, silent = true })
+-- Keep the selection after indenting
+map('x', '<', '<gv')
+map('x', '>', '>gv')
 
+-- Paste over a selection without replacing the register with the old text
+map('x', 'p', 'P', { desc = 'Paste (keep register)' })
 
--- Copy line up and down
-map('n', '<A-S-down>', 'm`yyp``j', { noremap = true, silent = true })
-map('n', '<A-S-up>', 'm`yyP``k', { noremap = true, silent = true })
-map('n', '<A-J>', 'm`yyp``j', { desc = 'Duplicate Line Down', noremap = true, silent = true })
-map('n', '<A-K>', 'm`yyP``k', { desc = 'Duplicate Line Up', noremap = true, silent = true })
+-- Insert mode ---------------------------------------------------------------
+map('i', '<A-j>', '<Down>')
+map('i', '<A-k>', '<Up>')
+map('i', '<A-h>', '<Left>')
+map('i', '<A-l>', '<Right>')
+map('i', '<A-o>', '<End>')
+map('i', '<A-u>', '<Home>', { remap = true, desc = 'Smart Home' })
 
--- Cursor movement in insert mode
-map('i', '<A-j>', '<down>', { noremap = true, silent = true })
-map('i', '<A-k>', '<up>', { noremap = true, silent = true })
-map('i', '<A-h>', '<left>', { noremap = true, silent = true })
-map('i', '<A-l>', '<right>', { noremap = true, silent = true })
-map('i', '<A-o>', '<end>', { noremap = true, silent = true })
-vim.cmd([[noremap <expr> <silent> <home> col('.') == match(getline('.'),'\S')+1 ? '0' : '^']])
-vim.cmd([[imap <silent> <A-u> <C-o><home>]])
+-- Ctrl+Backspace (sent as <C-h> by most terminals) deletes a word
+map('i', '<C-h>', '<C-g>u<C-w>')
 
--- Ctrl+Backspace to delete a word
-map('i', '<C-h>', '<C-w>', { noremap = true, silent = true })
+-- Undo break points, so `u` does not wipe out a whole insert session.
+-- ( [ { are left out: nvim-autopairs maps them buffer-locally anyway.
+map('i', '<C-u>', '<C-g>u<C-u>')
+map('i', '<C-w>', '<C-g>u<C-w>')
+for _, ch in ipairs({ ',', '.', ';', '?', '!' }) do
+  map('i', ch, ch .. '<C-g>u')
+end
 
--- Recover point
-map('i', '<C-u>', '<C-g>u<C-u>', { noremap = true, silent = true })
-map('i', '<C-w>', '<C-g>u<C-w>', { noremap = true, silent = true })
-map('i', ',', ',<C-g>u', { noremap = true, silent = true })
-map('i', '.', '.<C-g>u', { noremap = true, silent = true })
-map('i', ';', ';<C-g>u', { noremap = true, silent = true })
-map('i', '(', '(<C-g>u', { noremap = true, silent = true })
-map('i', '[', '[<C-g>u', { noremap = true, silent = true })
-map('i', '{', '{<C-g>u', { noremap = true, silent = true })
-map('i', '?', '?<C-g>u', { noremap = true, silent = true })
-map('i', '!', '!<C-g>u', { noremap = true, silent = true })
+-- Diagnostics ---------------------------------------------------------------
+map('n', '<leader>d', '<C-w>d', { desc = 'Show Diagnostic', remap = true })
 
+-- Toggles -------------------------------------------------------------------
+local function notify_toggle(name, enabled)
+  vim.notify(name .. (enabled and ' enabled' or ' disabled'), vim.log.levels.INFO)
+end
+map('n', '<leader>uh', function()
+  local enabled = not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 })
+  vim.lsp.inlay_hint.enable(enabled, { bufnr = 0 })
+  notify_toggle('Inlay hints', enabled)
+end, { desc = 'Toggle Inlay Hints' })
+map('n', '<leader>ud', function()
+  local enabled = not vim.diagnostic.is_enabled()
+  vim.diagnostic.enable(enabled)
+  notify_toggle('Diagnostics', enabled)
+end, { desc = 'Toggle Diagnostics' })
+map('n', '<leader>uw', function()
+  vim.wo.wrap = not vim.wo.wrap
+  notify_toggle('Wrap', vim.wo.wrap)
+end, { desc = 'Toggle Wrap' })
 
--- Plugins
+-- Misc ----------------------------------------------------------------------
+map('n', '<leader>yp', function()
+  local path = vim.fn.expand('%:.')
+  vim.fn.setreg('+', path)
+  vim.notify('Copied: ' .. path)
+end, { desc = 'Copy Relative Path' })
+map('n', '<leader>yP', function()
+  local path = vim.fn.expand('%:p')
+  vim.fn.setreg('+', path)
+  vim.notify('Copied: ' .. path)
+end, { desc = 'Copy Absolute Path' })
 
+-- Floating terminal (inside the terminal, <C-/> hides it again)
+-- Mapped in terminal mode too, otherwise the key is typed into the shell.
+-- Some terminals send <C-_> instead of <C-/>, so both are bound.
+local toggle_term = function() Snacks.terminal() end
+map({ 'n', 't' }, '<C-/>', toggle_term, { desc = 'Toggle Terminal' })
+map({ 'n', 't' }, '<C-_>', toggle_term, { desc = 'which_key_ignore' })
+map('t', '<C-\\><C-\\>', '<C-\\><C-n>', { desc = 'Terminal: Normal Mode' })
+
+-- Plugin managers
 map('n', '<leader><leader>l', '<cmd>Lazy<cr>', { desc = 'Lazy' })
 map('n', '<leader><leader>m', '<cmd>Mason<cr>', { desc = 'Mason' })
-
-vim.api.nvim_set_keymap('n', '<F5>', ':w<CR>:!pwsh -File %<CR>', { noremap = true, silent = true })
-
-vim.keymap.set("n", "<leader>nh", function()
-  Snacks.notifier.show_history()
-end, { desc = "显示通知历史" })
