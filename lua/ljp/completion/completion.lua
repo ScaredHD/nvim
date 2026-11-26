@@ -11,31 +11,8 @@ return {
       },
       keymap = {
         preset = 'none',
-        ['<Tab>'] = {
-          function(cmp)
-            if cmp.is_visible() then
-              return cmp.accept()
-            end
-            local ok, copilot = pcall(require, 'copilot.suggestion')
-            if ok and copilot.is_visible() then
-              copilot.accept_line()
-              return true
-            end
-          end,
-          'snippet_forward',
-          'fallback',
-        },
-        ['<S-Tab>'] = {
-          function()
-            local ok, copilot = pcall(require, 'copilot.suggestion')
-            if ok and copilot.is_visible() then
-              copilot.accept()
-              return true
-            end
-          end,
-          'snippet_backward',
-          'fallback',
-        },
+        ['<Tab>'] = { 'accept', 'snippet_forward', 'fallback' },
+        ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
         ['<A-j>'] = { 'select_next', 'fallback' },
         ['<A-k>'] = { 'select_prev', 'fallback' },
         ['<A-n>'] = { 'snippet_forward', 'fallback' },
