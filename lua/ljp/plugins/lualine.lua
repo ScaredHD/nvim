@@ -5,7 +5,7 @@ local M = {
   config = function()
     require('lualine').setup {
       options = {
-        theme = 'palenight',
+        theme = 'auto', -- follow the active colorscheme
       },
     }
   end

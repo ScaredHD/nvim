@@ -43,6 +43,24 @@ vim.filetype.add({
   },
 })
 
+-- Diagnostics (native, replaces tiny-inline-diagnostic)
+vim.diagnostic.config({
+  severity_sort = true,
+  underline = true,
+  update_in_insert = false,
+  -- Only show the message inline for the line under the cursor
+  virtual_text = { current_line = true, spacing = 2, source = 'if_many' },
+  float = { border = 'rounded', source = 'if_many' },
+  signs = {
+    text = {
+      [vim.diagnostic.severity.ERROR] = 'E',
+      [vim.diagnostic.severity.WARN] = 'W',
+      [vim.diagnostic.severity.INFO] = 'I',
+      [vim.diagnostic.severity.HINT] = 'H',
+    },
+  },
+})
+
 -- yank highlight
 vim.cmd[[
 augroup highlight_yank
