@@ -35,10 +35,27 @@ require("lazy").setup({
   -- colorscheme that will be used when installing plugins.
   install = { colorscheme = { "habamax" } },
   -- automatically check for plugin updates
-  checker = { enabled = true },
+  -- (notify = false: check silently; updates still show in :Lazy)
+  checker = { enabled = true, notify = false },
 
   rocks = {
     enabled = false
-  }
+  },
+
+  performance = {
+    rtp = {
+      -- Disable built-in plugins that are not used.
+      -- matchit / matchparen are kept (the `M` -> `%` mapping relies on matchit).
+      disabled_plugins = {
+        "gzip",
+        "netrwPlugin",
+        "rplugin",
+        "tarPlugin",
+        "tohtml",
+        "tutor",
+        "zipPlugin",
+      },
+    },
+  },
 })
 
