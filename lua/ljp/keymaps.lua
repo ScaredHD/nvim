@@ -26,6 +26,11 @@ map('n', '<C-Down>', '<cmd>resize -2<cr>', { desc = 'Decrease Window Height' })
 map('n', '<C-Left>', '<cmd>vertical resize -2<cr>', { desc = 'Decrease Window Width' })
 map('n', '<C-Right>', '<cmd>vertical resize +2<cr>', { desc = 'Increase Window Width' })
 
+-- <A-n>/<A-p> jump snippet placeholders in insert/select mode. Neovim treats an
+-- unmapped <A-x> in normal mode as <Esc>x, so <A-p> would paste; make them no-ops.
+map('n', '<A-n>', '<Nop>')
+map('n', '<A-p>', '<Nop>')
+
 -- Buffers -------------------------------------------------------------------
 -- [b ]b [B ]B are Neovim 0.11 defaults (bprevious/bnext/bfirst/blast)
 map('n', '<A-,>', '<cmd>bprevious<cr>', { desc = 'Prev Buffer' })
@@ -101,8 +106,6 @@ local function duplicate_line(down)
     vim.fn.cursor(0, col)
   end
 end
-map('n', '<A-J>', duplicate_line(true), { desc = 'Duplicate Line Down' })
-map('n', '<A-K>', duplicate_line(false), { desc = 'Duplicate Line Up' })
 map('n', '<A-S-Down>', duplicate_line(true), { desc = 'Duplicate Line Down' })
 map('n', '<A-S-Up>', duplicate_line(false), { desc = 'Duplicate Line Up' })
 

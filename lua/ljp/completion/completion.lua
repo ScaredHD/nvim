@@ -22,6 +22,8 @@ return {
         ['<A-n>'] = { 'snippet_forward' },
         ['<A-p>'] = { 'snippet_backward' },
       },
+      -- Signature help pops up after ( and , in insert mode; <C-k> toggles it.
+      signature = { enabled = true, window = { border = 'rounded' } },
       sources = {
         default = { 'lsp', 'snippets', 'buffer', 'path' },
         providers = {

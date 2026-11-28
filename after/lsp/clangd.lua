@@ -9,6 +9,7 @@ return {
     '--clang-tidy',                -- run clang-tidy checks (reads .clang-tidy)
     '--header-insertion=iwyu',     -- auto-insert #include on completion
     '--completion-style=detailed', -- one completion item per overload
+    '--function-arg-placeholders=false', -- complete `foo(|)` instead of `foo(int a, int b)`
     '--pch-storage=memory',
     '-j=12',
     '--log=error',                 -- clangd's info log floods lsp.log otherwise

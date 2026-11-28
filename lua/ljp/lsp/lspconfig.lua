@@ -42,7 +42,8 @@ return {
         map('gt', function() Snacks.picker.lsp_type_definitions() end, 'LSP: Goto Type Definition', 'textDocument/typeDefinition')
 
         map('K', vim.lsp.buf.hover, 'LSP: Hover', 'textDocument/hover')
-        map('<leader>lk', vim.lsp.buf.signature_help, 'LSP: Signature Help', 'textDocument/signatureHelp')
+        -- Insert mode uses blink.cmp's <C-k> (see completion.lua)
+        map('gs', vim.lsp.buf.signature_help, 'LSP: Signature Help', 'textDocument/signatureHelp')
         map('<leader>lr', vim.lsp.buf.rename, 'LSP: Rename', 'textDocument/rename')
         map('<leader>la', vim.lsp.buf.code_action, 'LSP: Code Action', 'textDocument/codeAction', { 'n', 'x' })
         map('<leader>lf', function() vim.lsp.buf.format({ async = true }) end, 'LSP: Format Buffer', 'textDocument/formatting')
