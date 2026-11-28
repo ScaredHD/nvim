@@ -5,21 +5,22 @@ return {
     opts = {
       snippets = { preset = 'luasnip' },
       completion = {
+        -- Selecting only highlights; the buffer changes on <Tab>.
+        -- Ghost text previews the selected item without moving surrounding code.
         list = { selection = { preselect = true, auto_insert = false } },
+        ghost_text = { enabled = true },
         menu = { border = 'rounded' },
         documentation = { auto_show = true, window = { border = 'rounded' } },
       },
+      -- <Tab> accepts, <C-n>/<C-p> select, <C-space> show, <C-e> hide,
+      -- <C-b>/<C-f> scroll docs, <C-k> signature help.
+      -- Snippet placeholders jump with <A-n>/<A-p>, never with <Tab>.
       keymap = {
-        preset = 'none',
-        ['<Tab>'] = { 'accept', 'snippet_forward', 'fallback' },
-        ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
-        ['<A-j>'] = { 'select_next', 'fallback' },
-        ['<A-k>'] = { 'select_prev', 'fallback' },
-        ['<A-n>'] = { 'snippet_forward', 'fallback' },
-        ['<A-p>'] = { 'snippet_backward', 'fallback' },
-        ['<A-u>'] = { 'scroll_documentation_up', 'fallback' },
-        ['<A-d>'] = { 'scroll_documentation_down', 'fallback' },
-        ['<A-i>'] = { 'show', 'hide' },
+        preset = 'super-tab',
+        ['<Tab>'] = { 'select_and_accept', 'fallback' },
+        ['<S-Tab>'] = false,
+        ['<A-n>'] = { 'snippet_forward' },
+        ['<A-p>'] = { 'snippet_backward' },
       },
       sources = {
         default = { 'lsp', 'snippets', 'buffer', 'path' },
@@ -28,25 +29,9 @@ return {
         },
       },
       cmdline = {
-        enabled = true,
-        keymap = {
-          preset = 'cmdline',
-          ['<Tab>'] = { 'accept', 'show', 'fallback' },
-          ['<A-j>'] = { 'select_next', 'fallback' },
-          ['<A-k>'] = { 'select_prev', 'fallback' },
-          ['<A-i>'] = { 'show', 'hide' },
-        },
+        -- Tab / S-Tab cycle, <C-y> accept, <C-e> cancel, <CR> runs the command.
+        keymap = { preset = 'cmdline' },
         completion = { menu = { auto_show = true } },
-        sources = function()
-          local cmd_type = vim.fn.getcmdtype()
-          if cmd_type == '/' or cmd_type == '?' then
-            return { 'buffer' }
-          end
-          if cmd_type == ':' or cmd_type == '@' then
-            return { 'cmdline', 'path' }
-          end
-          return {}
-        end,
       },
     },
   },

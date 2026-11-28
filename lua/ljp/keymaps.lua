@@ -27,22 +27,32 @@ map('n', '<C-Left>', '<cmd>vertical resize -2<cr>', { desc = 'Decrease Window Wi
 map('n', '<C-Right>', '<cmd>vertical resize +2<cr>', { desc = 'Increase Window Width' })
 
 -- Buffers -------------------------------------------------------------------
-map('n', '<A-n>', '<cmd>bnext<cr>', { desc = 'Next Buffer' })
-map('n', '<A-p>', '<cmd>bprevious<cr>', { desc = 'Prev Buffer' })
+-- [b ]b [B ]B are Neovim 0.11 defaults (bprevious/bnext/bfirst/blast)
+map('n', '<A-,>', '<cmd>bprevious<cr>', { desc = 'Prev Buffer' })
+map('n', '<A-.>', '<cmd>bnext<cr>', { desc = 'Next Buffer' })
+map('n', 'gb', '<C-^>', { desc = 'Alternate Buffer' })
 -- Snacks.bufdelete keeps the window layout instead of closing the window
 map('n', '<leader>bd', function() Snacks.bufdelete() end, { desc = 'Delete Buffer' })
+map('n', '<leader>bD', function() Snacks.bufdelete({ force = true }) end, { desc = 'Delete Buffer (Force)' })
 map('n', '<leader>bo', function() Snacks.bufdelete.other() end, { desc = 'Delete Other Buffers' })
 
 -- Tabs ----------------------------------------------------------------------
-map('n', '<A-h>', '<cmd>tabprevious<cr>', { desc = 'Prev Tab' })
-map('n', '<A-l>', '<cmd>tabnext<cr>', { desc = 'Next Tab' })
-map('n', '<leader><tab><tab>', '<cmd>tabnew<cr>', { desc = 'New Tab' })
+-- <A-1>..<A-9> jump to tab N (g<Tab> is the built-in "last accessed tab")
+for i = 1, 9 do
+  map('n', '<A-' .. i .. '>', function()
+    if i <= vim.fn.tabpagenr('$') then vim.cmd.tabnext(i) end
+  end, { desc = 'Tab ' .. i })
+end
+map('n', '<leader><tab><tab>', '<cmd>tab split<cr>', { desc = 'Current Buffer in New Tab' })
+map('n', '<leader><tab>n', '<cmd>tabnew<cr>', { desc = 'New Empty Tab' })
 map('n', '<leader><tab>d', '<cmd>tabclose<cr>', { desc = 'Close Tab' })
 map('n', '<leader><tab>o', '<cmd>tabonly<cr>', { desc = 'Close Other Tabs' })
 map('n', '<leader><tab>f', '<cmd>tabfirst<cr>', { desc = 'First Tab' })
 map('n', '<leader><tab>l', '<cmd>tablast<cr>', { desc = 'Last Tab' })
 map('n', '<leader><tab>]', '<cmd>tabnext<cr>', { desc = 'Next Tab' })
 map('n', '<leader><tab>[', '<cmd>tabprevious<cr>', { desc = 'Prev Tab' })
+map('n', '<leader><tab>>', '<cmd>tabmove +1<cr>', { desc = 'Move Tab Right' })
+map('n', '<leader><tab><', '<cmd>tabmove -1<cr>', { desc = 'Move Tab Left' })
 
 -- Motions -------------------------------------------------------------------
 -- Move by display line unless a count is given
