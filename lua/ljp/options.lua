@@ -1,47 +1,128 @@
--- This file is automatically loaded by plugins.core
+-- Editor options. Loaded first from init.lua, before lazy.nvim.
+-- Defaults that Neovim 0.10+ already provides (termguicolors, hlsearch, ...)
+-- are left out on purpose; see `:h vim_diff`.
+
+-- Leaders must be set before lazy.nvim loads any plugin mapping
 vim.g.mapleader = ' '
+vim.g.maplocalleader = '\\'
+
+-- Unused remote-plugin providers: skipping them speeds up startup
+-- (probing anaconda's Python is slow on Windows) and quiets :checkhealth
+vim.g.loaded_python3_provider = 0
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
 
 local opt = vim.opt
 
-opt.autowrite = true          -- Enable auto write
-opt.clipboard = "unnamedplus" -- Sync with system clipboard
-opt.confirm = true            -- Confirm to save changes before exiting modified buffer
-opt.cursorline = true         -- Enable highlighting of the current line
-opt.expandtab = true          -- Use spaces instead of tabs
-opt.ignorecase = true         -- Ignore case
-opt.inccommand = "nosplit"    -- preview incremental substitute
-opt.laststatus = 3            -- global statusline
-opt.list = false              -- Show some invisible characters (tabs...
-opt.mouse = "a"               -- Enable mouse mode
-opt.number = true             -- Print line number
-opt.pumheight = 10            -- Maximum number of entries in a popup
-opt.relativenumber = false    -- Relative line numbers
-opt.scrolloff = 6             -- Lines of context
-opt.shiftround = true         -- Round indent
-opt.shiftwidth = 2            -- Size of an indent
-opt.sidescrolloff = 8         -- Columns of context
-opt.signcolumn = "yes"        -- Always show the signcolumn, otherwise it would shift the text each time
-opt.smartcase = true          -- Don't ignore case with capitals
-opt.smartindent = true        -- Insert indents automatically
+-- General
+opt.autowrite = true          -- Auto write before :make, :next, ...
+opt.confirm = true            -- Ask to save instead of failing on :q
+opt.mouse = 'a'
 opt.swapfile = false
-opt.tabstop = 2               -- Number of spaces tabs count for
-opt.termguicolors = true      -- True color support
-opt.timeoutlen = 300
 opt.undofile = true
 opt.undolevels = 10000
-opt.updatetime = 200      -- Save swap file and trigger CursorHold
-opt.virtualedit = "block" -- Allow cursor to move where there is no text in visual block mode
-opt.winminwidth = 5       -- Minimum window width
-opt.foldenable = false    -- Do not fold on file open
+opt.updatetime = 200          -- CursorHold delay (LSP document highlight)
+opt.timeoutlen = 300          -- which-key pops up after this
+opt.virtualedit = 'block'     -- Free cursor in visual block mode
+opt.jumpoptions = 'view'      -- <C-o>/<C-i> restore the view, not only the line
 
-vim.filetype.add({
-  extension = {
-    hlsl = "hlsl",
-    hlsli = "hlsl",
-    fx = "hlsl",
-    fxh = "hlsl",
-  },
-})
+-- Setting the clipboard can take a while on Windows; do it after startup
+vim.schedule(function()
+  opt.clipboard = 'unnamedplus'
+end)
+
+-- Files and encodings
+-- Try GB18030 before latin1 so legacy GBK sources (common in MSVC projects
+-- with Chinese comments) are read correctly. UTF-8 with BOM is kept as is.
+opt.fileencodings = { 'ucs-bom', 'utf-8', 'gb18030', 'latin1' }
+-- New files use LF; existing CRLF files keep their line endings
+opt.fileformats = { 'unix', 'dos' }
+
+-- UI
+opt.number = true
+opt.relativenumber = false
+opt.cursorline = true
+opt.signcolumn = 'yes'        -- Keep the sign column so text does not shift
+opt.laststatus = 3            -- Global statusline
+opt.showmode = false          -- Mode is shown by lualine
+opt.ruler = false
+opt.pumheight = 10
+opt.winminwidth = 5
+opt.scrolloff = 6
+opt.sidescrolloff = 8
+opt.smoothscroll = true
+opt.wrap = false              -- Code reads better unwrapped; toggle per buffer
+opt.linebreak = true          -- ...and when wrapped, break at word boundaries
+opt.breakindent = true
+opt.list = true
+opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
+opt.fillchars = { eob = ' ', fold = ' ', foldsep = ' ', diff = '╱' }
+opt.shortmess:append({ W = true, I = true, c = true, C = true })
+
+-- Windows / splits
+opt.splitright = true
+opt.splitbelow = true
+opt.splitkeep = 'screen'      -- Opening quickfix etc. does not scroll the text
+
+-- Indentation
+-- Global default is 2; C/C++/HLSL use 4 (see autocmds.lua). A project's
+-- .editorconfig overrides both (built-in, enabled by default).
+opt.expandtab = true
+opt.shiftwidth = 2
+opt.tabstop = 2
+opt.shiftround = true
+opt.smartindent = true
+
+-- Search
+opt.ignorecase = true
+opt.smartcase = true
+opt.inccommand = 'split'      -- Preview :s matches that are off screen too
+-- Neovim's default is `rg --vimgrep -uu`, which also searches ignored files
+-- (build dirs, third-party trees). Respect .gitignore instead.
+if vim.fn.executable('rg') == 1 then
+  opt.grepprg = 'rg --vimgrep --smart-case'
+  opt.grepformat = '%f:%l:%c:%m'
+end
+
+-- Folding: treesitter based, nothing folded on open (zc / zM to fold)
+opt.foldmethod = 'expr'
+opt.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+opt.foldtext = ''             -- Show the folded line with its highlighting
+opt.foldlevel = 99
+opt.foldlevelstart = 99
+
+-- Spelling (off by default; enabled for prose filetypes in autocmds.lua)
+opt.spelllang = { 'en', 'cjk' } -- Do not flag CJK text
+opt.spelloptions = 'camel'      -- Check camelCase words part by part
+
+-- Shell: PowerShell 7 on Windows (`:h shell-powershell`), so :!, :make and
+-- :terminal use pwsh with UTF-8 output and a correct exit code.
+local function find_pwsh()
+  if vim.fn.executable('pwsh') == 1 then
+    return 'pwsh'
+  end
+  -- The Microsoft Store install is only an app-execution alias, which
+  -- executable() cannot see, but launching it by full path works
+  local alias = vim.fs.joinpath(vim.env.LOCALAPPDATA or '', 'Microsoft', 'WindowsApps', 'pwsh.exe')
+  if vim.uv.fs_lstat(alias) then
+    return alias
+  end
+end
+
+local pwsh = vim.fn.has('win32') == 1 and find_pwsh()
+if pwsh then
+  opt.shell = pwsh
+  opt.shellcmdflag = '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -Command '
+    .. "[Console]::InputEncoding=[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new();"
+    .. "$PSDefaultParameterValues['Out-File:Encoding']='utf8';"
+    .. "$PSStyle.OutputRendering='plaintext';"
+    .. 'Remove-Alias -Force -ErrorAction SilentlyContinue tee;'
+  opt.shellredir = '2>&1 | %%{ "$_" } | Out-File %s; exit $LastExitCode'
+  opt.shellpipe = '2>&1 | %%{ "$_" } | tee %s; exit $LastExitCode'
+  opt.shellquote = ''
+  opt.shellxquote = ''
+end
 
 -- Diagnostics (native, replaces tiny-inline-diagnostic)
 vim.diagnostic.config({
@@ -60,11 +141,3 @@ vim.diagnostic.config({
     },
   },
 })
-
--- yank highlight
-vim.cmd[[
-augroup highlight_yank
-autocmd!
-au TextYankPost * silent! lua vim.highlight.on_yank({higroup="IncSearch", timeout=300})
-augroup END
-]]

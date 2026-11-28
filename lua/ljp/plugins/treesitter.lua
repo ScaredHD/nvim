@@ -29,6 +29,11 @@ return {
         if not pcall(vim.treesitter.start, args.buf) then
           return
         end
+        -- C-family keeps cindent (set in autocmds.lua): treesitter indent
+        -- mis-indents macros, templates and lambdas
+        if vim.tbl_contains({ 'c', 'cpp', 'hlsl' }, vim.bo[args.buf].filetype) then
+          return
+        end
         vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
       end,
     })

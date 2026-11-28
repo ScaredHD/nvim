@@ -1,4 +1,4 @@
--- Global keymaps. <leader> is set in lazy.lua / options.lua before this runs.
+-- Global keymaps. <leader> is set in options.lua before this runs.
 -- vim.keymap.set is non-recursive by default, so `noremap` is never needed.
 local map = vim.keymap.set
 
