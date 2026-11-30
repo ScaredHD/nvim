@@ -124,7 +124,9 @@ map('i', '<A-l>', '<Right>')
 map('i', '<A-o>', '<End>')
 map('i', '<A-u>', '<Home>', { remap = true, desc = 'Smart Home' })
 
--- Ctrl+Backspace (sent as <C-h> by most terminals) deletes a word
+-- Ctrl+Backspace deletes a word. Terminals with the kitty keyboard protocol
+-- (e.g. Windows Terminal 1.25+) send <C-BS>; legacy ones send <C-h>.
+map('i', '<C-BS>', '<C-g>u<C-w>')
 map('i', '<C-h>', '<C-g>u<C-w>')
 
 -- Undo break points, so `u` does not wipe out a whole insert session.
