@@ -28,8 +28,11 @@ map('n', '<C-Right>', '<cmd>vertical resize +2<cr>', { desc = 'Increase Window W
 
 -- <A-n>/<A-p> jump snippet placeholders in insert/select mode. Neovim treats an
 -- unmapped <A-x> in normal mode as <Esc>x, so <A-p> would paste; make them no-ops.
+-- Same for <A-s> (signature help, mapped per buffer on LspAttach): without an
+-- LSP it would run `s` and delete a character.
 map('n', '<A-n>', '<Nop>')
 map('n', '<A-p>', '<Nop>')
+map('n', '<A-s>', '<Nop>')
 
 -- Buffers -------------------------------------------------------------------
 -- [b ]b [B ]B are Neovim 0.11 defaults (bprevious/bnext/bfirst/blast)

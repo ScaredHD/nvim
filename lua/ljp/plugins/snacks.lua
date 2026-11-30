@@ -21,15 +21,6 @@ return {
         -- which makes the files picker silently empty. Use ripgrep instead.
         files = { cmd = "rg" },
       },
-      win = {
-        input = {
-          keys = {
-            -- Same list navigation as the completion menu
-            ["<a-j>"] = { "list_down", mode = { "i", "n" } },
-            ["<a-k>"] = { "list_up", mode = { "i", "n" } },
-          },
-        },
-      },
     },
     quickfile = { enabled = true },
     scope = { enabled = true },
