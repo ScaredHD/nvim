@@ -55,7 +55,7 @@ opt.smoothscroll = true
 opt.wrap = false              -- Code reads better unwrapped; toggle per buffer
 opt.linebreak = true          -- ...and when wrapped, break at word boundaries
 opt.breakindent = true
-opt.list = true
+opt.list = false
 opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
 opt.fillchars = { eob = ' ', fold = ' ', foldsep = ' ', diff = '╱' }
 opt.shortmess:append({ W = true, I = true, c = true, C = true })
