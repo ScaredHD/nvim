@@ -14,14 +14,7 @@ return {
     },
     input = { enabled = true },
     notifier = { enabled = true },
-    picker = {
-      enabled = true,
-      sources = {
-        -- The fd on PATH is an aarch64 build and cannot run on this x64 machine,
-        -- which makes the files picker silently empty. Use ripgrep instead.
-        files = { cmd = "rg" },
-      },
-    },
+    picker = { enabled = true },
     quickfile = { enabled = true },
     scope = { enabled = true },
     statuscolumn = { enabled = true },
