@@ -174,10 +174,20 @@ map('n', '<leader>yP', function()
   vim.notify('Copied: ' .. path)
 end, { desc = 'Copy Absolute Path' })
 
--- Floating terminal (inside the terminal, <C-/> hides it again)
+-- Bottom split terminal (inside the terminal, <C-/> hides it again)
 -- Mapped in terminal mode too, otherwise the key is typed into the shell.
 -- Some terminals send <C-_> instead of <C-/>, so both are bound.
-local toggle_term = function() Snacks.terminal() end
+-- jobstart() rejects the Store pwsh app-execution alias as "not executable",
+-- so launch it through cmd.exe in that case. Snacks floats any terminal that
+-- is given a command, so the position is set to bottom explicitly.
+local toggle_term = function()
+  local shell = vim.o.shell
+  if vim.fn.executable(shell) == 1 then
+    Snacks.terminal()
+  else
+    Snacks.terminal({ 'cmd.exe', '/c', shell }, { win = { position = 'bottom' } })
+  end
+end
 map({ 'n', 't' }, '<C-/>', toggle_term, { desc = 'Toggle Terminal' })
 map({ 'n', 't' }, '<C-_>', toggle_term, { desc = 'which_key_ignore' })
 map('t', '<C-\\><C-\\>', '<C-\\><C-n>', { desc = 'Terminal: Normal Mode' })
