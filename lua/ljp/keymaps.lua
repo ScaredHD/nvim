@@ -73,13 +73,23 @@ map({ 'n', 'x', 'o' }, 'H', '^', { desc = 'Line Start (non-blank)' })
 map({ 'n', 'x', 'o' }, 'L', '$', { desc = 'Line End' })
 map({ 'n', 'x', 'o' }, 'M', '%', { desc = 'Matching Bracket' })
 
--- Smart <Home>: first non-blank, press again for column 1
-local function smart_home()
-  local first_nonblank = vim.fn.match(vim.fn.getline('.'), [[\S]]) + 1
-  return vim.fn.col('.') == first_nonblank and '0' or '^'
+-- Smart <Home>: first non-blank, press again for column 1.
+local function smart_home_col()
+  local first_nonblank = math.max(vim.fn.match(vim.fn.getline('.'), [[\S]]) + 1, 1)
+  return vim.fn.col('.') == first_nonblank and 1 or first_nonblank
 end
-map({ 'n', 'x', 'o' }, '<Home>', smart_home, { expr = true, desc = 'Smart Home' })
-map('i', '<Home>', function() return '<C-o>' .. smart_home() end, { expr = true, desc = 'Smart Home' })
+map({ 'n', 'x', 'o' }, '<Home>', function()
+  return smart_home_col() == 1 and '0' or '^'
+end, { expr = true, desc = 'Smart Home' })
+-- In insert mode, <C-o> would briefly leave insert mode and fire InsertLeave,
+-- refreshing LSP diagnostics mid-typing. <Cmd> moves the cursor in place.
+local function insert_smart_home()
+  -- In insert mode the cursor sits before byte `smart_home_col()`, and
+  -- nvim_win_set_cursor() expects the byte before that (0 = line start).
+  return ('<Cmd>lua vim.api.nvim_win_set_cursor(0, { %d, %d })<CR>'):format(
+    vim.fn.line('.'), smart_home_col() - 1)
+end
+map('i', '<Home>', insert_smart_home, { expr = true, desc = 'Smart Home' })
 
 -- Keep the cursor centred on big jumps and search results
 map('n', '<C-u>', '<C-u>zz')
@@ -125,7 +135,24 @@ map('i', '<A-k>', '<Up>')
 map('i', '<A-h>', '<Left>')
 map('i', '<A-l>', '<Right>')
 map('i', '<A-o>', '<End>')
-map('i', '<A-u>', '<Home>', { remap = true, desc = 'Smart Home' })
+map('i', '<A-u>', insert_smart_home, { expr = true, desc = 'Smart Home' })
+
+-- VS Code style new line below / above without leaving insert mode.
+-- Needs the kitty keyboard protocol (e.g. Windows Terminal 1.25+) to tell
+-- <C-CR> and <C-S-CR> apart from <CR>.
+local function insert_new_line(above)
+  return function()
+    local row = vim.api.nvim_win_get_cursor(0)[1]
+    local indent = vim.fn.getline('.'):match('^%s*') or ''
+    local at = above and row - 1 or row
+    vim.api.nvim_buf_set_lines(0, at, at, false, { indent })
+    vim.api.nvim_win_set_cursor(0, { above and row or row + 1, #indent })
+  end
+end
+vim.api.nvim_create_user_command('InsertNewLineBelow', insert_new_line(false), {})
+vim.api.nvim_create_user_command('InsertNewLineAbove', insert_new_line(true), {})
+map('i', '<C-CR>', '<C-g>u<Cmd>InsertNewLineBelow<CR>', { desc = 'New Line Below' })
+map('i', '<C-S-CR>', '<C-g>u<Cmd>InsertNewLineAbove<CR>', { desc = 'New Line Above' })
 
 -- Ctrl+Backspace deletes a word. Terminals with the kitty keyboard protocol
 -- (e.g. Windows Terminal 1.25+) send <C-BS>; legacy ones send <C-h>.
