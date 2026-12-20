@@ -6,7 +6,7 @@
 --
 -- To add a server: install it (:Mason), add its name to `servers` below,
 -- and create after/lsp/<name>.lua only if the defaults need changing.
-local servers = { 'clangd', 'lua_ls', 'pyright', 'slangd' }
+local servers = { 'clangd', 'lua_ls', 'pyright', 'slangd', 'neocmake' }
 
 return {
   'neovim/nvim-lspconfig',
